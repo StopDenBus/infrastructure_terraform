@@ -1,0 +1,72 @@
+logging {
+	level = "warn"
+}
+
+// Metrics: node metrics of this host, pushed to prometheus via remote write
+
+prometheus.exporter.unix "node" { }
+
+discovery.relabel "node" {
+	targets = prometheus.exporter.unix.node.targets
+
+	rule {
+		target_label = "job"
+		replacement  = "node"
+	}
+}
+
+prometheus.scrape "node" {
+	targets         = discovery.relabel.node.output
+	forward_to      = [prometheus.remote_write.cluster.receiver]
+	scrape_interval = "${scrape_interval}"
+}
+
+prometheus.remote_write "cluster" {
+	endpoint {
+		url = "${prometheus_url}"
+
+		basic_auth {
+			username      = "${username}"
+			password_file = "/etc/alloy/push-password"
+		}
+	}
+}
+
+// Logs: systemd journal, pushed to loki
+
+loki.relabel "journal" {
+	forward_to = []
+
+	rule {
+		source_labels = ["__journal__hostname"]
+		target_label  = "host"
+	}
+
+	rule {
+		source_labels = ["__journal__systemd_unit"]
+		target_label  = "unit"
+	}
+
+	rule {
+		source_labels = ["__journal_priority_keyword"]
+		target_label  = "level"
+	}
+}
+
+loki.source.journal "journal" {
+	max_age       = "${journal_max_age}"
+	relabel_rules = loki.relabel.journal.rules
+	labels        = {job = "systemd-journal"}
+	forward_to    = [loki.write.cluster.receiver]
+}
+
+loki.write "cluster" {
+	endpoint {
+		url = "${loki_url}"
+
+		basic_auth {
+			username      = "${username}"
+			password_file = "/etc/alloy/push-password"
+		}
+	}
+}
