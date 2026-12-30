@@ -14,7 +14,7 @@ resource "vault_jwt_auth_backend_role" "oidc_default" {
   backend               = vault_jwt_auth_backend.dex.path
   role_type             = "oidc"
   role_name             = "default"
-  token_policies        = ["default", "admin", "ssh" ]
+  token_policies        = ["default", "admin", "ssh", "wishlist-developer" ]
   oidc_scopes           = ["groups"]
   user_claim            = "sub"
   groups_claim          = "groups"
