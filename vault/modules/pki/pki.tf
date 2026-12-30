@@ -84,6 +84,26 @@ resource "vault_pki_secret_backend_role" "wishlist_frontend" {
   depends_on = [vault_pki_secret_backend_intermediate_set_signed.wishlist]
 }
 
+resource "vault_pki_secret_backend_role" "wishlist_gateway" {
+  backend            = vault_mount.wishlist.path
+  name               = "wishlist-gateway"
+  ttl                = "86400"
+  max_ttl            = "259200"
+  key_type           = "ec"
+  key_bits           = 256
+  allow_any_name     = false
+  allowed_domains    = ["wishlist-gateway"]
+  allow_bare_domains = true
+  allow_subdomains   = false
+  allow_ip_sans      = false
+  enforce_hostnames  = false
+  server_flag        = false
+  client_flag        = true
+  require_cn         = true
+
+  depends_on = [vault_pki_secret_backend_intermediate_set_signed.wishlist]
+}
+
 resource "vault_pki_secret_backend_role" "wishlist_backend" {
   backend        = vault_mount.wishlist.path
   name           = "wishlist-backend"
