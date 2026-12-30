@@ -67,8 +67,8 @@ resource "vault_pki_secret_backend_config_urls" "wishlist" {
 resource "vault_pki_secret_backend_role" "wishlist_frontend" {
   backend            = vault_mount.wishlist.path
   name               = "wishlist-frontend"
-  ttl                = "24h"
-  max_ttl            = "72h"
+  ttl                = "86400"
+  max_ttl            = "259200"
   key_type           = "ec"
   key_bits           = 256
   allow_any_name     = false
@@ -87,8 +87,8 @@ resource "vault_pki_secret_backend_role" "wishlist_frontend" {
 resource "vault_pki_secret_backend_role" "wishlist_backend" {
   backend        = vault_mount.wishlist.path
   name           = "wishlist-backend"
-  ttl            = "720h"
-  max_ttl        = "720h"
+  ttl            = "2592000"
+  max_ttl        = "2592000"
   key_type       = "ec"
   key_bits       = 256
   allow_any_name = false
@@ -110,8 +110,8 @@ resource "vault_pki_secret_backend_role" "wishlist_backend" {
 resource "vault_pki_secret_backend_role" "wishlist_developer" {
   backend           = vault_mount.wishlist.path
   name              = "wishlist-developer"
-  ttl               = "8h"
-  max_ttl           = "24h"
+  ttl               = "28800"
+  max_ttl           = "86400"
   key_type          = "ec"
   key_bits          = 256
   allow_any_name    = true
