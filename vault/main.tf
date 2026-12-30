@@ -35,6 +35,15 @@ module "auth" {
 module "jwt" {
   source = "./modules/jwt"
   oidc_client_secret = module.secrets.vault-dex-client-password
+
+  depends_on = [
+    module.policies
+  ]
+}
+
+module "pki" {
+  source = "./modules/pki"
+  address = var.address
 }
 
 module "ssh" {

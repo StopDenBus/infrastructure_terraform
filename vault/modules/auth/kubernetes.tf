@@ -25,3 +25,12 @@ resource "vault_kubernetes_auth_backend_config" "external-secrets" {
   token_reviewer_jwt     = data.kubernetes_secret.external-secrets.data.token
   disable_iss_validation = "true"
 }
+
+resource "vault_kubernetes_auth_backend_role" "cert-manager" {
+  backend                          = vault_auth_backend.kubernetes.path
+  role_name                        = "cert-manager"
+  bound_service_account_names      = ["vault-issuer"]
+  bound_service_account_namespaces = ["cert-manager"]
+  token_ttl                        = 3600
+  token_policies                   = ["cert-manager"]
+}
